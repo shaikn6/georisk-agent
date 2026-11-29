@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GeoRisk — satellite risk screening</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2711%27 fill=%27none%27 stroke=%27%23c8f03c%27 stroke-width=%273%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%243%27 fill=%27%23c8f03c%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--paper:#efece3;--ink:#12201a;--mut:#5d6b62;--line:rgba(18,32,26,.14);--panel:rgba(239,236,227,.9);--acc:#1d5a3a;--accfg:#efece3;--g:#2f8f5b;--y:#c99a06;--o:#d9611f;--r:#c72b25;--shadow:0 18px 50px rgba(18,32,26,.22)}
+@media(prefers-color-scheme:dark){:root{--paper:#0a0f0d;--ink:#e9efe6;--mut:#8a978e;--line:rgba(233,239,230,.14);--panel:rgba(10,15,13,.86);--acc:#c8f03c;--accfg:#0a0f0d;--g:#48d17f;--y:#f0c419;--o:#ff7a2e;--r:#ff4d47;--shadow:0 18px 50px rgba(0,0,0,.55)}}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Hanken Grotesk",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:"Geist Mono",ui-monospace,Menlo,monospace}.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
+#map{position:fixed;inset:0;cursor:crosshair}
+.panel{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:var(--shadow)}
+.top{position:fixed;z-index:500;top:14px;left:14px;right:14px;display:flex;gap:10px;align-items:stretch;pointer-events:none}.top>*{pointer-events:auto}
+.brand{padding:9px 16px;display:flex;align-items:center;gap:12px;border-radius:2px}
+.reticle{width:22px;height:22px;border:2px solid var(--acc);border-radius:50%;position:relative}.reticle:after{content:"";position:absolute;inset:6px;background:var(--acc);border-radius:50%}
+.brand .serif{font-size:26px;line-height:1;letter-spacing:-.01em}.brand small{display:block;color:var(--mut);font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+.chips{padding:5px;display:flex;gap:3px;overflow:auto;scrollbar-width:none;border-radius:2px;align-items:center}
+.chip{font:500 13px "Hanken Grotesk",sans-serif;color:var(--ink);background:none;border:0;padding:8px 12px;cursor:pointer;white-space:nowrap;position:relative}
+.chip:hover{background:var(--line)}.chip.oh:after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;background:var(--acc)}
+.side{position:fixed;z-index:500;top:78px;right:14px;bottom:14px;width:400px;overflow:auto;padding:22px 22px 18px;border-radius:2px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='none' stroke='%238a978e' stroke-opacity='.16'%3E%3Cpath d='M-10 60C40 20 90 100 150 60S230 40 240 70'/%3E%3Cpath d='M-10 90C45 55 95 130 150 92S225 72 240 100'/%3E%3Cpath d='M-10 122C48 88 98 158 150 124S222 106 240 132'/%3E%3Cpath d='M-10 154C50 122 100 186 150 156S220 140 240 164'/%3E%3C/g%3E%3C/svg%3E")}
+@media(max-width:820px){.side{top:auto;left:10px;right:10px;bottom:10px;width:auto;max-height:56vh}.brand small{display:none}}
+h2{font:600 11px "Geist Mono",monospace;color:var(--mut);text-transform:uppercase;letter-spacing:.14em;margin:0 0 12px}
+.intro .serif{font-size:38px;line-height:1.02;margin:0 0 14px;letter-spacing:-.015em}.intro p{color:var(--mut);margin:0 0 10px}
+.intro em{color:var(--ink);font-style:normal;border-bottom:2px solid var(--acc)}
+.hero{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;margin-bottom:18px}
+.dial{position:relative;width:150px;height:150px}.dial svg{width:100%;height:100%}
+.dial .num{position:absolute;inset:0;display:grid;place-items:center;font-size:54px;line-height:1;letter-spacing:-.03em;padding-top:6px}
+.lvl{font-size:30px;line-height:1;text-transform:capitalize}.sub{color:var(--mut);font-size:12px;margin-top:6px}
+.coord{margin-top:10px;font-size:11.5px;color:var(--mut)}
+.heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.hero1{text-align:center}.hero1 .dial{margin:0 auto}.hero1 .cap{font:600 11px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);margin-top:4px}
+.hero1 .lvl{font-size:22px;margin-top:2px}
+.drv{display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center;padding:7px 0;border-top:1px dashed var(--line)}
+.drv .nm{font-size:13.5px;font-weight:500}.drv .dt{color:var(--mut);font-size:11.5px;line-height:1.35;margin-top:1px}
+.bal{position:relative;height:8px;background:var(--line)}.bal:before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mut);opacity:.6}
+.bal i{position:absolute;top:0;bottom:0}.ef{font:500 11px "Geist Mono",monospace;text-align:right;margin-top:3px}
+details.unv{border-top:1px solid var(--line);padding:12px 0}details.unv summary{cursor:pointer;font:600 11px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.12em;color:var(--mut)}
+.chip.mode{font-weight:600;color:var(--acc);border:1px solid var(--acc);margin-right:4px}.chip.mode.on{background:var(--acc);color:var(--accfg)}
+.tabs{display:flex;gap:6px;margin:0 0 10px}.tab{font:500 12px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--line);background:none;color:var(--fg);padding:5px 10px;cursor:pointer}.tab.on{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin:8px 0}.legend i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.stat div{border:1px solid var(--line);padding:8px}.stat b{display:block;font-size:22px;font-weight:400}.stat span{font:400 10.5px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.trk{display:flex;gap:10px;align-items:baseline;border:1px solid var(--line);padding:8px 10px;margin:8px 0}.trk b{font-size:30px;font-weight:400;line-height:1}
+.find{display:flex;pointer-events:auto}.find input{font:500 13px "Hanken Grotesk",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:0 12px;width:230px;backdrop-filter:blur(14px)}
+.find input::placeholder{color:var(--mut)}.find input:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.dl{display:flex;gap:6px;margin:10px 0}.dl button{font:500 12px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--line);background:none;color:var(--fg);padding:6px 10px;cursor:pointer}.dl button:hover{background:var(--line)}
+.toast{font-size:12px;color:var(--mut);margin-top:8px}
+@media(max-width:820px){.find input{width:140px}}
+.badge{display:inline-block;font:500 10.5px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--o);color:var(--o);padding:1px 6px;margin-left:6px;vertical-align:middle}
+.block{border-top:1px solid var(--line);padding:13px 0}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.row b{font-weight:600;text-transform:capitalize}
+.lvltag{font:500 11px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+.track{display:flex;gap:2px;margin:9px 0 8px}.track i{flex:1;height:8px;background:var(--line)}
+.f{color:var(--mut);font-size:13px;line-height:1.45}
+.prob{display:flex;align-items:baseline;gap:12px}.prob big{font-size:52px;line-height:.95;letter-spacing:-.03em}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tag{font:400 11px "Geist Mono",monospace;color:var(--mut);border:1px solid var(--line);padding:2px 7px}
+.note{font-size:11.5px;color:var(--mut);margin-top:14px;line-height:1.5;border-left:2px solid var(--acc);padding-left:10px}
+.rise{opacity:0;transform:translateY(10px);animation:rise .55s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*70ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+.scan{height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:scan 1.1s linear infinite;margin:14px 0}
+@keyframes scan{from{background-position:-40% 0}to{background-position:140% 0}}
+@media(prefers-reduced-motion:reduce){.rise{animation:none;opacity:1;transform:none}.scan{animation:none}}
+.leaflet-control-attribution{font-size:10px!important;background:var(--panel)!important;color:var(--mut)!important}.leaflet-control-attribution a{color:var(--mut)!important}
+.leaflet-bar a{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important}
+</style></head><body>
+<div id="map"></div>
+<div class="top">
+  <div class="panel brand"><div class="reticle"></div><div><span class="serif">GeoRisk</span><small>Sentinel-2 · DEM · FEMA &amp; USGS calibrated</small></div></div>
+  <form class="find" id="find" role="search"><input id="q" type="search" placeholder="Search a US place or address" aria-label="Search a US place or address" autocomplete="off" maxlength="120"></form>
+  <div class="panel chips" id="chips"></div>
+</div>
+<aside class="panel side" id="side"><div id="out" class="intro">
+  <h2>Site screening</h2>
+  <p class="serif">Read the <em>land</em> before you lend on it.</p>
+  <p>Click anywhere in the US, or choose a city. GeoRisk pulls the newest clear Sentinel-2 scene plus terrain and returns flood and wildfire exposure with probabilities calibrated on FEMA and USGS records.</p>
+  <p>The underlined cities are Ohio: the models were tested there after training only on other states.</p>
+</div></aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const PRESETS=[["Columbus",39.956,-83.018,1],["Cincinnati",39.10,-84.51,1],["Cleveland",41.50,-81.69,1],["Dayton",39.76,-84.19,1],["Toledo",41.65,-83.54,1],["Houston bayou",29.7625,-95.3956],["Sacramento",38.58,-121.5],["Santa Rosa",38.55,-122.70]];
+const map=L.map("map",{zoomControl:false}).setView([39.9,-84],6);L.control.zoom({position:"bottomleft"}).addTo(map);
+const ESRI="https://services.arcgisonline.com/ArcGIS/rest/services/";
+L.tileLayer(ESRI+"World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Imagery © Esri, Maxar, Earthstar Geographics"}).addTo(map);
+L.tileLayer(ESRI+"Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,opacity:.9}).addTo(map);
+let box=null,pin=null;const out=document.getElementById("out");
+const level=s=>s<25?"g":s<50?"y":s<75?"o":"r";const col=s=>`var(--${level(s)})`;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+let seq=0;const rise=e=>{e.classList.add("rise");e.style.setProperty("--i",seq++);return e};
+const NS="http://www.w3.org/2000/svg";
+function dial(score,opp){
+  const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 150 150");const N=48,on=Math.round(score/100*N);
+  for(let k=0;k<N;k++){const a=(-225+k*(270/(N-1)))*Math.PI/180,r1=58,r2=k%6===0?70:66;
+    const l=document.createElementNS(NS,"line");l.setAttribute("x1",75+r1*Math.cos(a));l.setAttribute("y1",75+r1*Math.sin(a));
+    l.setAttribute("x2",75+r2*Math.cos(a));l.setAttribute("y2",75+r2*Math.sin(a));l.setAttribute("stroke-width",k%6===0?2.2:1.6);
+    l.setAttribute("stroke",k<on?(opp?"var(--acc)":col(score)):"var(--line)");svg.appendChild(l)}
+  return svg}
+function segs(score){const t=el("div","track"),on=Math.round(score/100*20);for(let k=0;k<20;k++){const i=el("i");if(k<on)i.style.background=col(score);t.appendChild(i)}return t}
+function driverRows(list,opp){
+  const max=Math.max(8,...list.map(d=>Math.abs(d.effect_pp))),wrap=el("div");
+  for(const d of list){const r=el("div","drv"),l=el("div");l.appendChild(el("div","nm",d.label));
+    l.appendChild(el("div","dt",d.parts.map(p=>`${p.name} ${p.value}${p.unit?" "+p.unit:""} (typical ${p.typical})`).join(" · ")));
+    const rt=el("div"),bal=el("div","bal"),i=el("i"),w=Math.abs(d.effect_pp)/max*50;
+    i.style.width=w+"%";i.style.background=opp?(d.effect_pp>0?"var(--acc)":"var(--mut)"):(d.effect_pp>0?"var(--o)":"var(--g)");i.style[d.effect_pp>0?"left":"right"]="50%";bal.appendChild(i);
+    rt.append(bal,el("div","ef",(d.effect_pp>0?"+":"")+d.effect_pp.toFixed(1)+" pp"));r.append(l,rt);wrap.appendChild(r)}
+  return wrap}
+function draw(j){
+  box&&box.remove();pin&&pin.remove();seq=0;
+  const [bw,bs,be,bn]=j.bbox;box=L.rectangle([[bs,bw],[bn,be]],{color:"#c8f03c",weight:2,dashArray:"5 4",fillOpacity:.12}).addTo(map);
+  out.replaceChildren();out.className="";
+  const cal=Object.entries(j.calibrated||{});
+  if(cal.length){
+    const NAMES={solar:"Solar siting"},isOpp=v=>v.kind==="opportunity";
+    const haz=cal.filter(([,v])=>!isOpp(v)),opp=cal.filter(([,v])=>isOpp(v));
+    const hs=rise(el("div","heroes"));
+    for(const [k,v] of cal){const h=el("div","hero1"),d=el("div","dial"),pc=v.probability*100;
+      d.append(dial(pc,isOpp(v)),el("div","num serif",Math.round(pc)+"%"));const c=el("div","cap",isOpp(v)?(NAMES[k]||k)+" similarity":k+" probability");h.append(d,c);hs.appendChild(h)}
+    out.appendChild(hs);
+    out.appendChild(rise(el("div","f",`${j.lat.toFixed(4)}°, ${j.lon.toFixed(4)}° · ${j.area_km2} km². Probabilities come from models fitted on public records (FEMA, USGS) and checked on held-out places: useful for ranking sites, not for pricing them.`)));
+    for(const [k,v] of cal){const o=isOpp(v),b=rise(el("div","block"));b.appendChild(el("h2","",o?`Energy lens: ${NAMES[k]||k} ${Math.round(v.probability*100)}%`:`Why ${k}: ${Math.round(v.probability*100)}%`));
+      b.appendChild(el("div","f",v.meaning+"."));
+      if(v.evidence){const e=v.evidence,t=el("div","trk");t.append(el("b","serif",e.observed_pct+"%"),el("span","f",` of ${e.n} held-out sites scored ${e.band_pct[0]}–${e.band_pct[1]}% in testing ${o?"were real solar-plant sites":"were actually positive"} (95% range ${e.ci95_pct[0]}–${e.ci95_pct[1]}%).`));b.appendChild(t)}
+      if(v.region_caution){const rc=el("div","f","");rc.style.color="var(--o)";rc.textContent="⚠ "+v.region_caution;b.appendChild(rc)}
+      if(o&&v.caveat){const cv=el("div","f","");cv.appendChild(el("span","badge","experimental"));cv.appendChild(document.createTextNode(" "+v.caveat));b.appendChild(cv)}
+      b.appendChild(el("div","f",o?"What helps or hurts, versus a typical non-solar nearby site:":"Effect of each factor versus a typical training site:"));
+      b.appendChild(v.drivers&&v.drivers.length?driverRows(v.drivers,o):el("div","f","This site looks typical; no single factor stands out."));out.appendChild(b)}
+  }else{
+    if(j.overall==null){out.appendChild(rise(el("div","f","Nothing could be assessed for this site right now. See the notes below.")));
+      for(const w of j.warnings||[])out.appendChild(el("div","f","⚠ "+w));return}
+    const hero=rise(el("div","hero")),d=el("div","dial");d.append(dial(j.overall),el("div","num serif",String(Math.round(j.overall))));
+    const t=el("div"),lv=el("div","lvl serif",j.overall_level);lv.style.color=col(j.overall);const bd=el("span","badge","unvalidated");lv.appendChild(bd);
+    t.append(lv,el("div","sub","Heuristic screening index · 0–100"),el("div","coord mono",`${j.lat.toFixed(4)}°, ${j.lon.toFixed(4)}° · ${j.area_km2} km²`));hero.append(d,t);out.appendChild(hero);
+    out.appendChild(rise(el("div","f","No validated model covers this site, so only the heuristic index is available. In testing it was no better than chance.")));
+  }
+  const det=rise(document.createElement("details"));det.className="unv";
+  det.appendChild(el("summary","",j.overall==null?"Heuristic hazard scores · unavailable":`Heuristic index ${Math.round(j.overall)}/100 · unvalidated`));
+  det.appendChild(el("div","f","Hand-set spectral and terrain rules. Against FEMA and USGS records they scored 0.52–0.58 AUC (0.5 is a coin flip), so treat them as descriptive context."));
+  for(const h of j.hazards){const b=el("div","block");
+    if(!h.score){b.append(el("b","",h.name),el("div","f",h.note||h.status));det.appendChild(b);continue}
+    const r=el("div","row"),tag=el("span","lvltag",`${h.score.level} · ${h.score.score.toFixed(0)}`);tag.style.color=col(h.score.score);
+    r.append(el("b","",h.name.replace("_"," ")),tag);b.append(r,segs(h.score.score));
+    for(const f of h.score.factors)b.appendChild(el("div","f","· "+f));det.appendChild(b)}
+  out.appendChild(det);
+  const n=rise(el("div","block"));n.appendChild(el("div","f",j.narrative));const m=el("div","meta");
+  const day=j.acquired?new Date(j.acquired).toISOString().slice(0,10):"n/a";
+  for(const x of [`scene ${day}`,`cloud ${j.cloud_cover==null?"?":Math.round(j.cloud_cover)}%`,`confidence ${j.confidence?.level||"?"}`,j.source||""])m.appendChild(el("span","tag",x));
+  n.appendChild(m);for(const w of j.warnings||[])n.appendChild(el("div","f","⚠ "+w));out.appendChild(n);
+  out.appendChild(rise(el("div","note","A screening estimate from satellite imagery and terrain. Effects are model associations (and can partly offset when factors are correlated), not proof of cause. Not an inspection.")));
+}
+async function run(lat,lon){
+  if(typeof areaLayer!=="undefined")areaLayer.clearLayers();
+  pin&&pin.remove();pin=L.circleMarker([lat,lon],{radius:6,color:"#c8f03c",fillOpacity:1}).addTo(map);map.flyTo([lat,lon],12,{duration:.8});
+  out.className="";out.replaceChildren(el("h2","","Acquiring scene"),el("div","scan"),el("div","f","Fetching the newest clear Sentinel-2 image and terrain. 5–40 seconds."));
+  let r;try{r=await fetch("/assess",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lat,lon,radius_m:500})})}
+  catch{out.replaceChildren(el("div","f","Network error."));return}
+  if(!r.ok){out.replaceChildren(el("div","f",r.status===503?"Imagery providers are unavailable right now. Try again shortly.":r.status===429?"Server busy. Retry in a moment.":r.status===401?"This deployment needs an API key.":"Request rejected."));return}
+  draw(await r.json());
+}
+map.on("click",e=>{if(!areaOn){run(e.latlng.lat,e.latlng.lng);return}if(!cornerA){cornerA=e.latlng;pickMark&&pickMark.remove();pickMark=L.circleMarker(cornerA,{radius:6,color:"#c8f03c",fillOpacity:1}).addTo(map);out.replaceChildren(el("h2","","Area mode"),el("p","","Now click the opposite corner."))}else{const a=cornerA;cornerA=null;pickMark&&pickMark.remove();setArea(false);runArea(a,e.latlng)}});
+const chips=document.getElementById("chips");
+for(const [n,la,lo,oh] of PRESETS){const b=el("button","chip"+(oh?" oh":""),n);b.onclick=()=>run(la,lo);chips.appendChild(b)}
+
+/* ---------- area mode: click two corners, get a tile map ---------- */
+let areaOn=false,cornerA=null,areaLayer=L.layerGroup().addTo(map),pickMark=null;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const pcol=p=>p<.25?css("--g"):p<.5?css("--y"):p<.75?css("--o"):css("--r");
+const OPP=new Set(["solar"]),ocol=p=>`color-mix(in srgb, ${css("--acc")} ${Math.round(18+p*82)}%, transparent)`;
+const tcol=(k,p)=>OPP.has(k)?ocol(p):pcol(p);
+function kmBetween(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lng-a.lng);
+  const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function setArea(on){areaOn=on;cornerA=null;pickMark&&pickMark.remove();document.getElementById("modeBtn").classList.toggle("on",on);
+  out.className=on?"":out.className;if(on){out.className="intro";out.replaceChildren(el("h2","","Area mode"),el("p","","Click one corner of the area, then the opposite corner. GeoRisk cuts it into tiles and assesses each one. Up to 16 tiles."),el("p","sub","Tip: roughly 4 km × 4 km is the biggest area at 1 km tiles; larger areas use bigger tiles."))}}
+async function runArea(a,b){
+  const w=Math.min(a.lng,b.lng),e=Math.max(a.lng,b.lng),so=Math.min(a.lat,b.lat),no=Math.max(a.lat,b.lat);
+  const wkm=kmBetween({lat:so,lng:w},{lat:so,lng:e}),hkm=kmBetween({lat:so,lng:w},{lat:no,lng:w});
+  if(wkm<.3||hkm<.3){out.replaceChildren(el("div","f","That area is too small. Pick corners at least 300 m apart."));return}
+  let tile=Math.max(1000,Math.ceil(Math.sqrt(wkm*hkm/14)*4)*250);tile=Math.min(5000,tile);
+  areaLayer.clearLayers();box&&box.remove();pin&&pin.remove();
+  const rect=L.rectangle([[so,w],[no,e]],{color:"#c8f03c",weight:2,dashArray:"5 4",fillOpacity:.05}).addTo(areaLayer);map.fitBounds(rect.getBounds(),{padding:[60,60]});
+  out.className="";out.replaceChildren(el("h2","","Assessing tiles"),el("div","scan"),el("div","f",`About ${Math.round(wkm*hkm)} km² in ${tile/1000} km tiles, run in parallel. Usually 10–40 seconds.`));
+  let r;try{r=await fetch("/assess/area",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({geometry:{type:"Polygon",coordinates:[[[w,so],[e,so],[e,no],[w,no],[w,so]]]},tile_m:tile})})}
+  catch{out.replaceChildren(el("div","f","Network error."));return}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){out.replaceChildren(el("div","f",r.status===422&&typeof j.details!=="undefined"?"Area rejected.":r.status===429?"Too many requests. Wait a minute and try a smaller area.":typeof j.detail==="string"?j.detail:"Could not assess that area."));return}
+  drawArea(j)}
+function drawArea(j){
+  seq=0;out.replaceChildren();const tasks=Object.keys(j.summary).filter(k=>typeof j.summary[k]==="object");
+  let cur=tasks[0];const tabs=el("div","tabs"),body=el("div");
+  const legend=el("div","legend");
+  function setLegend(){legend.replaceChildren();const items=OPP.has(cur)?[["lower","--acc",.25],["","--acc",.5],["","--acc",.75],["higher similarity","--acc",1]].map(([t,c,a])=>[t,`color-mix(in srgb, ${css(c)} ${Math.round(18+a*82)}%, transparent)`])
+    :[["<25%","--g"],["25–50%","--y"],["50–75%","--o"],[">75%","--r"]].map(([t,c])=>[t,css(c)]);
+    items.forEach(([t,bg])=>{const i=el("i");i.style.background=bg;const sp=el("span");sp.append(i,t);legend.appendChild(sp)})}
+  function paint(){setLegend();areaLayer.eachLayer(l=>{if(l._tile){const p=l._tile.calibrated&&l._tile.calibrated[cur];l.setStyle(p==null?{color:"#888",fillColor:"#888",fillOpacity:.25,weight:1,dashArray:"3 3"}:{color:tcol(cur,p),fillColor:tcol(cur,p),fillOpacity:OPP.has(cur)?.6:.5,weight:1.5,dashArray:null})}});
+    body.replaceChildren();const S=j.summary[cur];
+    const st=el("div","stat");[[Math.round(S.mean*100)+"%","mean"],[Math.round(S.max*100)+"%","highest tile"],[S.tiles_above_50pct+" / "+j.summary.assessed,"tiles ≥ 50%"]].forEach(([v,l])=>{const d=el("div");d.append(el("b","serif",v),el("span","",l));st.appendChild(d)});
+    body.append(st);const w=el("div","f");w.textContent="Highest-probability tile: click to zoom.";const btn=el("button","chip","Zoom to highest tile");btn.onclick=()=>map.flyTo([S.worst_tile.lat,S.worst_tile.lon],15);body.append(w,btn)}
+  tasks.forEach(k=>{const t=el("button","tab"+(k===cur?" on":""),k);t.onclick=()=>{cur=k;tabs.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.textContent===k));paint()};tabs.appendChild(t)});
+  j.features.forEach(f=>{const c=f.geometry.coordinates[0],lats=c.map(x=>x[1]),lons=c.map(x=>x[0]);
+    const l=L.rectangle([[Math.min(...lats),Math.min(...lons)],[Math.max(...lats),Math.max(...lons)]],{weight:1.5}).addTo(areaLayer);l._tile=f.properties;
+    const p=f.properties;l.bindTooltip(p.ok?Object.entries(p.calibrated).map(([k,v])=>`${k}: ${Math.round(v*100)}%`).join("  ·  ")||"no calibrated model here":p.error)});
+  out.append(rise(el("h2","","Area result")),rise(el("div","f",`${j.summary.assessed} of ${j.summary.tiles} tiles assessed (${j.summary.tile_m/1000} km tiles)`+(j.summary.failed?`; ${j.summary.failed} failed (shown grey).`:"."))),tabs,body,legend,
+    rise(el("div","note","Each tile is assessed on its own, so a gap in imagery only greys out that tile. Probabilities are validated models with modest skill: use them to compare places, not to price them.")));
+  paint()}
+const modeBtn=el("button","chip mode","Area");modeBtn.id="modeBtn";modeBtn.onclick=()=>setArea(!areaOn);document.getElementById("chips").prepend(modeBtn);
+
+/* ---------- search, shareable links, downloads ---------- */
+const hash=(lat,lon)=>{try{history.replaceState(null,"","#"+lat.toFixed(4)+","+lon.toFixed(4))}catch{}};
+const _run=run;run=async function(lat,lon){hash(lat,lon);return _run(lat,lon)};
+document.getElementById("find").addEventListener("submit",async e=>{
+  e.preventDefault();const q=document.getElementById("q").value.trim();if(q.length<3)return;
+  out.className="";out.replaceChildren(el("h2","","Searching"),el("div","scan"));
+  try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q="+encodeURIComponent(q),{headers:{"Accept":"application/json"}});
+    const j=await r.json();
+    if(!Array.isArray(j)||!j.length){out.replaceChildren(el("div","f",`No US place found for "${q}". Try a city and state, or click the map.`));return}
+    const lat=parseFloat(j[0].lat),lon=parseFloat(j[0].lon);if(!isFinite(lat)||!isFinite(lon))throw new Error("bad coordinates");run(lat,lon)}
+  catch{out.replaceChildren(el("div","f","Place search is unavailable right now. Click the map instead."))}});
+function runFromHash(){const m=location.hash.match(/^#(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/);
+  if(m&&Math.abs(+m[1])<=90&&Math.abs(+m[2])<=180)run(+m[1],+m[2])}
+setTimeout(runFromHash,300);addEventListener("hashchange",runFromHash);  /* also reacts when a link is pasted into an already-open page */
+function safeCell(v){if(typeof v==="number")return String(v);let t=v==null?"":String(v);  /* numbers (incl. negative longitudes) are safe; text is neutralised */ if(/^[=+\-@\t\r]/.test(t))t="'"+t;return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}  /* quoted, and neutralised against spreadsheet formula injection */
+function save(name,mime,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function downloads(j){const d=el("div","dl");
+  const g=el("button","","GeoJSON");g.onclick=()=>save("georisk-area.geojson","application/geo+json",JSON.stringify(j,null,1));
+  const c=el("button","","CSV");c.onclick=()=>{const tasks=Object.keys(j.summary).filter(k=>typeof j.summary[k]==="object");
+    const head=["lat","lon","assessed",...tasks.map(t=>t+"_probability"),"heuristic_index","confidence","scene_date","error"];
+    const rows=j.features.map(f=>{const p=f.properties;return [p.lat,p.lon,p.ok,...tasks.map(t=>p.calibrated&&p.calibrated[t]!=null?p.calibrated[t]:""),p.overall??"",p.confidence??"",p.scene??"",p.error??""].map(safeCell).join(",")});
+    save("georisk-area.csv","text/csv",[head.join(","),...rows].join("\n"))};
+  d.append(g,c);return d}
+const _draw=drawArea;drawArea=function(j){_draw(j);const t=out.querySelector(".tabs");if(t)t.after(downloads(j))};
+</script></body></html>

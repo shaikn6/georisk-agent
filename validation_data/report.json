@@ -1,0 +1,598 @@
+[
+  {
+    "task": "flood",
+    "n": 876,
+    "positives": 448,
+    "meaning": "P(site lies in a FEMA Special Flood Hazard Area)",
+    "heuristic": {
+      "auc": 0.607,
+      "auc_ci95": [
+        0.572,
+        0.643
+      ]
+    },
+    "model_random_kfold": {
+      "auc": 0.871,
+      "auc_ci95": [
+        0.848,
+        0.893
+      ],
+      "brier": 0.1463,
+      "brier_baseline": 0.2499
+    },
+    "leave_region_out_by_model": {
+      "logistic": {
+        "auc": 0.859,
+        "auc_ci95": [
+          0.836,
+          0.883
+        ],
+        "brier": 0.1521,
+        "brier_baseline": 0.2499
+      },
+      "forest": {
+        "auc": 0.821,
+        "auc_ci95": [
+          0.794,
+          0.846
+        ],
+        "brier": 0.1777,
+        "brier_baseline": 0.2499
+      },
+      "knn": {
+        "auc": 0.8,
+        "auc_ci95": [
+          0.771,
+          0.829
+        ],
+        "brier": 0.1865,
+        "brier_baseline": 0.2499
+      },
+      "ensemble": {
+        "auc": 0.85,
+        "auc_ci95": [
+          0.826,
+          0.873
+        ],
+        "brier": 0.1593,
+        "brier_baseline": 0.2499
+      },
+      "sk_forest": {
+        "auc": 0.852,
+        "auc_ci95": [
+          0.825,
+          0.876
+        ],
+        "brier": 0.1826,
+        "brier_baseline": 0.2499
+      },
+      "blend": {
+        "auc": 0.866,
+        "auc_ci95": [
+          0.841,
+          0.888
+        ],
+        "brier": 0.158,
+        "brier_baseline": 0.2499
+      }
+    },
+    "model_leave_region_out": {
+      "auc": 0.866,
+      "auc_ci95": [
+        0.841,
+        0.888
+      ],
+      "brier": 0.158,
+      "brier_baseline": 0.2499,
+      "per_region_auc": {
+        "akron": 0.91,
+        "cedar_rapids": 0.92,
+        "charleston": 0.95,
+        "cincinnati": 0.98,
+        "cleveland": 0.93,
+        "columbus": 0.98,
+        "dallas": 0.87,
+        "dayton": 0.92,
+        "houston": 0.78,
+        "miami": 0.68,
+        "nashville": 0.92,
+        "new_orleans": 0.54,
+        "pittsburgh": 1.0,
+        "sacramento": 0.83,
+        "st_louis": 0.87,
+        "toledo": 0.58
+      },
+      "per_region_n": {
+        "akron": 50,
+        "cedar_rapids": 47,
+        "charleston": 64,
+        "cincinnati": 40,
+        "cleveland": 29,
+        "columbus": 62,
+        "dallas": 60,
+        "dayton": 53,
+        "houston": 57,
+        "miami": 59,
+        "nashville": 59,
+        "new_orleans": 93,
+        "pittsburgh": 25,
+        "sacramento": 89,
+        "st_louis": 31,
+        "toledo": 58
+      }
+    },
+    "served_model": "blend",
+    "selection": {
+      "best_auc": 0.866,
+      "eligible": [
+        "logistic",
+        "blend"
+      ],
+      "final_brier": {
+        "logistic": 0.1521,
+        "forest": 0.1732,
+        "knn": 0.1865,
+        "ensemble": 0.1593,
+        "sk_forest": 0.1587,
+        "blend": 0.1517
+      }
+    },
+    "recalibration": {
+      "ece_before": 0.091,
+      "ece_after": 0.0347,
+      "brier_before": 0.158,
+      "brier_after": 0.1517,
+      "auc_after": 0.858,
+      "shipped": true
+    },
+    "ohio_holdout": {
+      "n_ohio": 292,
+      "trained_on": "all non-Ohio regions",
+      "by_model": {
+        "logistic": {
+          "auc": 0.851,
+          "auc_ci95": [
+            0.801,
+            0.894
+          ],
+          "brier": 0.1771,
+          "brier_baseline": 0.2721
+        },
+        "forest": {
+          "auc": 0.764,
+          "auc_ci95": [
+            0.704,
+            0.815
+          ],
+          "brier": 0.203,
+          "brier_baseline": 0.2721
+        },
+        "knn": {
+          "auc": 0.768,
+          "auc_ci95": [
+            0.711,
+            0.817
+          ],
+          "brier": 0.215,
+          "brier_baseline": 0.2721
+        },
+        "ensemble": {
+          "auc": 0.833,
+          "auc_ci95": [
+            0.783,
+            0.878
+          ],
+          "brier": 0.1845,
+          "brier_baseline": 0.2721
+        },
+        "sk_forest": {
+          "auc": 0.841,
+          "auc_ci95": [
+            0.791,
+            0.885
+          ],
+          "brier": 0.1989,
+          "brier_baseline": 0.2721
+        },
+        "blend": {
+          "auc": 0.856,
+          "auc_ci95": [
+            0.807,
+            0.9
+          ],
+          "brier": 0.1804,
+          "brier_baseline": 0.2721
+        }
+      },
+      "heuristic_auc": 0.519
+    },
+    "gate_applied_to": "model_leave_region_out (served model)",
+    "gate": {
+      "min_auc": 0.6,
+      "min_ci_low": 0.5
+    },
+    "shipped": true
+  },
+  {
+    "task": "fire",
+    "n": 292,
+    "positives": 149,
+    "meaning": "P(site lies inside a >=100-acre fire perimeter from 2005-2018)",
+    "heuristic": {
+      "auc": 0.576,
+      "auc_ci95": [
+        0.513,
+        0.635
+      ]
+    },
+    "model_random_kfold": {
+      "auc": 0.823,
+      "auc_ci95": [
+        0.776,
+        0.867
+      ],
+      "brier": 0.1705,
+      "brier_baseline": 0.2499
+    },
+    "leave_region_out_by_model": {
+      "logistic": {
+        "auc": 0.762,
+        "auc_ci95": [
+          0.708,
+          0.82
+        ],
+        "brier": 0.1979,
+        "brier_baseline": 0.2499
+      },
+      "forest": {
+        "auc": 0.736,
+        "auc_ci95": [
+          0.678,
+          0.796
+        ],
+        "brier": 0.2041,
+        "brier_baseline": 0.2499
+      },
+      "knn": {
+        "auc": 0.758,
+        "auc_ci95": [
+          0.696,
+          0.809
+        ],
+        "brier": 0.2052,
+        "brier_baseline": 0.2499
+      },
+      "ensemble": {
+        "auc": 0.777,
+        "auc_ci95": [
+          0.721,
+          0.829
+        ],
+        "brier": 0.1903,
+        "brier_baseline": 0.2499
+      },
+      "sk_forest": {
+        "auc": 0.781,
+        "auc_ci95": [
+          0.727,
+          0.834
+        ],
+        "brier": 0.2021,
+        "brier_baseline": 0.2499
+      },
+      "blend": {
+        "auc": 0.78,
+        "auc_ci95": [
+          0.727,
+          0.832
+        ],
+        "brier": 0.1909,
+        "brier_baseline": 0.2499
+      }
+    },
+    "model_leave_region_out": {
+      "auc": 0.777,
+      "auc_ci95": [
+        0.721,
+        0.829
+      ],
+      "brier": 0.1903,
+      "brier_baseline": 0.2499,
+      "per_region_auc": {
+        "az_central": 0.58,
+        "co_front_range": 0.67,
+        "nm_north": 0.96,
+        "norcal_sierra": 0.85,
+        "or_cascades": 0.66,
+        "socal": 0.99,
+        "wa_east_cascades": 0.78
+      },
+      "per_region_n": {
+        "az_central": 41,
+        "co_front_range": 25,
+        "nm_north": 33,
+        "norcal_sierra": 33,
+        "or_cascades": 34,
+        "socal": 55,
+        "wa_east_cascades": 71
+      }
+    },
+    "served_model": "ensemble",
+    "selection": {
+      "best_auc": 0.781,
+      "eligible": [
+        "ensemble",
+        "sk_forest",
+        "blend"
+      ],
+      "final_brier": {
+        "logistic": 0.1979,
+        "forest": 0.2041,
+        "knn": 0.2052,
+        "ensemble": 0.1903,
+        "sk_forest": 0.2021,
+        "blend": 0.1909
+      }
+    },
+    "recalibration": {
+      "ece_before": 0.065,
+      "ece_after": 0.1162,
+      "brier_before": 0.1903,
+      "brier_after": 0.204,
+      "auc_after": 0.744,
+      "shipped": false
+    },
+    "ohio_holdout": null,
+    "gate_applied_to": "model_leave_region_out (served model)",
+    "gate": {
+      "min_auc": 0.6,
+      "min_ci_low": 0.5
+    },
+    "shipped": true
+  },
+  {
+    "task": "solar",
+    "n": 3000,
+    "positives": 1500,
+    "meaning": "Terrain and high-voltage-grid similarity to existing US utility-scale solar plants (not economics, irradiance, land price or permitting)",
+    "heuristic": null,
+    "model_random_kfold": {
+      "auc": 0.675,
+      "auc_ci95": [
+        0.658,
+        0.694
+      ],
+      "brier": 0.2255,
+      "brier_baseline": 0.25
+    },
+    "leave_region_out_by_model": {
+      "logistic": {
+        "auc": 0.673,
+        "auc_ci95": [
+          0.656,
+          0.692
+        ],
+        "brier": 0.2261,
+        "brier_baseline": 0.25
+      },
+      "forest": {
+        "auc": 0.664,
+        "auc_ci95": [
+          0.646,
+          0.683
+        ],
+        "brier": 0.2306,
+        "brier_baseline": 0.25
+      },
+      "knn": {
+        "auc": 0.623,
+        "auc_ci95": [
+          0.603,
+          0.641
+        ],
+        "brier": 0.2482,
+        "brier_baseline": 0.25
+      },
+      "ensemble": {
+        "auc": 0.67,
+        "auc_ci95": [
+          0.653,
+          0.689
+        ],
+        "brier": 0.227,
+        "brier_baseline": 0.25
+      },
+      "sk_forest": {
+        "auc": 0.673,
+        "auc_ci95": [
+          0.654,
+          0.691
+        ],
+        "brier": 0.2309,
+        "brier_baseline": 0.25
+      },
+      "blend": {
+        "auc": 0.682,
+        "auc_ci95": [
+          0.665,
+          0.7
+        ],
+        "brier": 0.2255,
+        "brier_baseline": 0.25
+      }
+    },
+    "model_leave_region_out": {
+      "auc": 0.682,
+      "auc_ci95": [
+        0.665,
+        0.7
+      ],
+      "brier": 0.2255,
+      "brier_baseline": 0.25,
+      "per_region_auc": {
+        "AR": 0.79,
+        "AZ": 0.72,
+        "CA": 0.68,
+        "CO": 0.68,
+        "CT": 0.62,
+        "FL": 0.74,
+        "GA": 0.79,
+        "IA": 0.65,
+        "IL": 0.6,
+        "IN": 0.76,
+        "KS": 0.78,
+        "MA": 0.64,
+        "MD": 0.67,
+        "ME": 0.76,
+        "MI": 0.57,
+        "MN": 0.65,
+        "MO": 0.45,
+        "NC": 0.7,
+        "NE": 0.73,
+        "NJ": 0.69,
+        "NM": 0.72,
+        "NV": 0.82,
+        "NY": 0.7,
+        "OH": 0.63,
+        "OR": 0.74,
+        "PA": 0.7,
+        "RI": 0.79,
+        "SC": 0.71,
+        "TN": 0.67,
+        "TX": 0.68,
+        "UT": 0.78,
+        "VA": 0.82,
+        "VT": 0.88,
+        "WI": 0.74
+      },
+      "per_region_n": {
+        "AR": 26,
+        "AZ": 46,
+        "CA": 408,
+        "CO": 72,
+        "CT": 32,
+        "FL": 96,
+        "GA": 70,
+        "IA": 14,
+        "IL": 100,
+        "IN": 52,
+        "KS": 16,
+        "MA": 248,
+        "MD": 96,
+        "ME": 60,
+        "MI": 18,
+        "MN": 230,
+        "MO": 16,
+        "NC": 372,
+        "NE": 14,
+        "NJ": 140,
+        "NM": 30,
+        "NV": 28,
+        "NY": 278,
+        "OH": 26,
+        "OR": 48,
+        "PA": 34,
+        "RI": 34,
+        "SC": 56,
+        "TN": 14,
+        "TX": 96,
+        "UT": 20,
+        "VA": 56,
+        "VT": 32,
+        "WI": 56
+      }
+    },
+    "served_model": "blend",
+    "selection": {
+      "best_auc": 0.682,
+      "eligible": [
+        "logistic",
+        "sk_forest",
+        "blend"
+      ],
+      "final_brier": {
+        "logistic": 0.2261,
+        "forest": 0.2291,
+        "knn": 0.2378,
+        "ensemble": 0.227,
+        "sk_forest": 0.2264,
+        "blend": 0.2242
+      }
+    },
+    "recalibration": {
+      "ece_before": 0.0365,
+      "ece_after": 0.0219,
+      "brier_before": 0.2255,
+      "brier_after": 0.2242,
+      "auc_after": 0.681,
+      "shipped": true
+    },
+    "ohio_holdout": {
+      "n_ohio": 26,
+      "trained_on": "all non-Ohio regions",
+      "by_model": {
+        "logistic": {
+          "auc": 0.621,
+          "auc_ci95": [
+            0.406,
+            0.845
+          ],
+          "brier": 0.2414,
+          "brier_baseline": 0.25
+        },
+        "forest": {
+          "auc": 0.574,
+          "auc_ci95": [
+            0.351,
+            0.81
+          ],
+          "brier": 0.2438,
+          "brier_baseline": 0.25
+        },
+        "knn": {
+          "auc": 0.497,
+          "auc_ci95": [
+            0.258,
+            0.735
+          ],
+          "brier": 0.2902,
+          "brier_baseline": 0.25
+        },
+        "ensemble": {
+          "auc": 0.556,
+          "auc_ci95": [
+            0.314,
+            0.785
+          ],
+          "brier": 0.2499,
+          "brier_baseline": 0.25
+        },
+        "sk_forest": {
+          "auc": 0.604,
+          "auc_ci95": [
+            0.393,
+            0.848
+          ],
+          "brier": 0.2413,
+          "brier_baseline": 0.25
+        },
+        "blend": {
+          "auc": 0.627,
+          "auc_ci95": [
+            0.398,
+            0.844
+          ],
+          "brier": 0.2398,
+          "brier_baseline": 0.25
+        }
+      },
+      "heuristic_auc": null
+    },
+    "gate_applied_to": "model_leave_region_out (served model)",
+    "gate": {
+      "min_auc": 0.6,
+      "min_ci_low": 0.5
+    },
+    "shipped": true
+  }
+]

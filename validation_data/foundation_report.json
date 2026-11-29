@@ -1,0 +1,189 @@
+[
+  {
+    "task": "flood",
+    "n": 863,
+    "missing_chips": 13,
+    "leave_region_out": {
+      "features: logistic": {
+        "auc": 0.853,
+        "auc_ci95": [
+          0.829,
+          0.879
+        ],
+        "brier": 0.1568,
+        "brier_baseline": 0.2497
+      },
+      "features: forest": {
+        "auc": 0.857,
+        "auc_ci95": [
+          0.832,
+          0.884
+        ],
+        "brier": 0.1809,
+        "brier_baseline": 0.2497
+      },
+      "features: blend (logistic + forest)": {
+        "auc": 0.872,
+        "auc_ci95": [
+          0.851,
+          0.897
+        ],
+        "brier": 0.155,
+        "brier_baseline": 0.2497
+      },
+      "prithvi only: logistic on PCA32": {
+        "auc": 0.661,
+        "auc_ci95": [
+          0.625,
+          0.697
+        ],
+        "brier": 0.2367,
+        "brier_baseline": 0.2497
+      },
+      "prithvi only: forest on PCA32": {
+        "auc": 0.668,
+        "auc_ci95": [
+          0.636,
+          0.702
+        ],
+        "brier": 0.2348,
+        "brier_baseline": 0.2497
+      },
+      "features + prithvi PCA16: logistic": {
+        "auc": 0.844,
+        "auc_ci95": [
+          0.819,
+          0.87
+        ],
+        "brier": 0.1601,
+        "brier_baseline": 0.2497
+      },
+      "features + prithvi PCA16: forest": {
+        "auc": 0.854,
+        "auc_ci95": [
+          0.828,
+          0.878
+        ],
+        "brier": 0.1912,
+        "brier_baseline": 0.2497
+      },
+      "average: feature blend + prithvi logistic": {
+        "auc": 0.838,
+        "auc_ci95": [
+          0.812,
+          0.865
+        ],
+        "brier": 0.1782
+      }
+    },
+    "best": "features: blend (logistic + forest)",
+    "ohio_holdout": {
+      "n_ohio": 280,
+      "by_model": {
+        "features: blend (logistic + forest)": {
+          "auc": 0.873,
+          "auc_ci95": [
+            0.832,
+            0.911
+          ],
+          "brier": 0.1747
+        },
+        "prithvi only: logistic on PCA32": {
+          "auc": 0.624,
+          "auc_ci95": [
+            0.558,
+            0.685
+          ],
+          "brier": 0.227
+        },
+        "features + prithvi PCA16: forest": {
+          "auc": 0.827,
+          "auc_ci95": [
+            0.78,
+            0.871
+          ],
+          "brier": 0.2043
+        }
+      }
+    }
+  },
+  {
+    "task": "fire",
+    "n": 286,
+    "missing_chips": 6,
+    "leave_region_out": {
+      "features: logistic": {
+        "auc": 0.75,
+        "auc_ci95": [
+          0.686,
+          0.807
+        ],
+        "brier": 0.2028,
+        "brier_baseline": 0.2498
+      },
+      "features: forest": {
+        "auc": 0.775,
+        "auc_ci95": [
+          0.708,
+          0.833
+        ],
+        "brier": 0.2033,
+        "brier_baseline": 0.2498
+      },
+      "features: blend (logistic + forest)": {
+        "auc": 0.771,
+        "auc_ci95": [
+          0.705,
+          0.824
+        ],
+        "brier": 0.1938,
+        "brier_baseline": 0.2498
+      },
+      "prithvi only: logistic on PCA32": {
+        "auc": 0.714,
+        "auc_ci95": [
+          0.653,
+          0.771
+        ],
+        "brier": 0.2197,
+        "brier_baseline": 0.2498
+      },
+      "prithvi only: forest on PCA32": {
+        "auc": 0.714,
+        "auc_ci95": [
+          0.654,
+          0.77
+        ],
+        "brier": 0.226,
+        "brier_baseline": 0.2498
+      },
+      "features + prithvi PCA16: logistic": {
+        "auc": 0.769,
+        "auc_ci95": [
+          0.706,
+          0.82
+        ],
+        "brier": 0.1937,
+        "brier_baseline": 0.2498
+      },
+      "features + prithvi PCA16: forest": {
+        "auc": 0.789,
+        "auc_ci95": [
+          0.733,
+          0.838
+        ],
+        "brier": 0.2024,
+        "brier_baseline": 0.2498
+      },
+      "average: feature blend + prithvi logistic": {
+        "auc": 0.781,
+        "auc_ci95": [
+          0.726,
+          0.828
+        ],
+        "brier": 0.1892
+      }
+    },
+    "best": "features + prithvi PCA16: forest"
+  }
+]

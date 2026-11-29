@@ -1,0 +1,11 @@
+.git
+.venv
+__pycache__
+*.pyc
+tests
+validation_data
+.georisk_cache
+.coverage
+HANDOFF.md
+docs
+scripts

@@ -1,0 +1,142 @@
+[
+  {
+    "task": "flood",
+    "n": 876,
+    "leave_region_out": {
+      "blend_logistic+gbm+extratrees": {
+        "auc": 0.863,
+        "ci95": [
+          0.839,
+          0.885
+        ],
+        "brier": 0.1498
+      },
+      "sk_hist_gbm": {
+        "auc": 0.857,
+        "ci95": [
+          0.832,
+          0.88
+        ],
+        "brier": 0.1505
+      },
+      "sk_extra_trees": {
+        "auc": 0.854,
+        "ci95": [
+          0.83,
+          0.877
+        ],
+        "brier": 0.1585
+      },
+      "sk_random_forest": {
+        "auc": 0.852,
+        "ci95": [
+          0.826,
+          0.877
+        ],
+        "brier": 0.1547
+      },
+      "np_ensemble": {
+        "auc": 0.85,
+        "ci95": [
+          0.826,
+          0.873
+        ],
+        "brier": 0.1593
+      },
+      "np_logistic": {
+        "auc": 0.845,
+        "ci95": [
+          0.82,
+          0.868
+        ],
+        "brier": 0.1608
+      },
+      "sk_svm_rbf": {
+        "auc": 0.832,
+        "ci95": [
+          0.808,
+          0.858
+        ],
+        "brier": 0.1686
+      },
+      "np_forest": {
+        "auc": 0.821,
+        "ci95": [
+          0.794,
+          0.846
+        ],
+        "brier": 0.1777
+      }
+    }
+  },
+  {
+    "task": "fire",
+    "n": 292,
+    "leave_region_out": {
+      "sk_svm_rbf": {
+        "auc": 0.786,
+        "ci95": [
+          0.728,
+          0.838
+        ],
+        "brier": 0.1892
+      },
+      "sk_random_forest": {
+        "auc": 0.779,
+        "ci95": [
+          0.724,
+          0.831
+        ],
+        "brier": 0.1904
+      },
+      "blend_logistic+gbm+extratrees": {
+        "auc": 0.779,
+        "ci95": [
+          0.723,
+          0.833
+        ],
+        "brier": 0.1894
+      },
+      "np_ensemble": {
+        "auc": 0.777,
+        "ci95": [
+          0.721,
+          0.829
+        ],
+        "brier": 0.1903
+      },
+      "sk_extra_trees": {
+        "auc": 0.774,
+        "ci95": [
+          0.718,
+          0.824
+        ],
+        "brier": 0.1902
+      },
+      "sk_hist_gbm": {
+        "auc": 0.763,
+        "ci95": [
+          0.704,
+          0.816
+        ],
+        "brier": 0.211
+      },
+      "np_logistic": {
+        "auc": 0.76,
+        "ci95": [
+          0.705,
+          0.815
+        ],
+        "brier": 0.1989
+      },
+      "np_forest": {
+        "auc": 0.736,
+        "ci95": [
+          0.678,
+          0.796
+        ],
+        "brier": 0.2041
+      }
+    }
+  }
+]
