@@ -56,11 +56,15 @@ def retry(
 
 @dataclass
 class CircuitBreaker:
-    """Opens after ``failure_threshold`` consecutive failures; half-opens after ``cooldown`` s."""
+    """Opens after ``failure_threshold`` consecutive failures; half-opens after ``cooldown`` s.
+
+    Exceptions listed in ``healthy`` are still raised but count as a good answer (the dependency responded), not a failure.
+    """
 
     failure_threshold: int = 3
     cooldown: float = 60.0
     clock: Callable[[], float] = time.monotonic
+    healthy: tuple[type[Exception], ...] = ()
     _failures: int = field(default=0, init=False)
     _opened_at: float | None = field(default=None, init=False)
 
@@ -75,11 +79,17 @@ class CircuitBreaker:
             raise CircuitOpen("circuit open; skipping call")
         try:
             result = fn()
+        except self.healthy:
+            self._reset()
+            raise
         except Exception:
             self._failures += 1
             if self._failures >= self.failure_threshold or self.state == "half-open":
                 self._opened_at = self.clock()
             raise
+        self._reset()
+        return result
+
+    def _reset(self) -> None:
         self._failures = 0
         self._opened_at = None
-        return result
