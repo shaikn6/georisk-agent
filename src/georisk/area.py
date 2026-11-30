@@ -53,7 +53,8 @@ def parse_geometry(geojson: dict) -> BaseGeometry:
     w, s, e, n = geom.bounds
     if not (-180 <= w <= e <= 180 and -90 <= s <= n <= 90):
         raise AreaError("coordinates must be longitude/latitude in degrees")
-    area_km2 = abs(_GEOD.geometry_area_perimeter(geom)[0]) / 1e6
+    # abs per polygon: a MultiPolygon's signed areas cancel when its parts wind in opposite directions
+    area_km2 = sum(abs(_GEOD.geometry_area_perimeter(p)[0]) for p in getattr(geom, "geoms", [geom])) / 1e6
     if area_km2 > MAX_AREA_KM2:
         raise AreaError(f"area is {area_km2:.0f} km2; the limit is {MAX_AREA_KM2:.0f} km2")
     return geom
