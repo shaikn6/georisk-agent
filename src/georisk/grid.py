@@ -15,6 +15,7 @@ from shapely.geometry import LineString, Point
 
 SERVICE = "https://services1.arcgis.com/Hp6G80Pky0om7QvQ/arcgis/rest/services/Electric_Power_Transmission_Lines/FeatureServer/0/query"
 RADIUS_KM = 25.0  # nothing beyond this is looked at; distances are capped here
+MIN_KV = 100.0  # lower-voltage lines are distribution/sub-transmission and cannot carry utility-scale interconnection
 _CLASS_KV = {"100-161": 115.0, "220-287": 230.0, "345": 345.0, "500": 500.0, "735 AND ABOVE": 765.0, "DC": 300.0}
 
 
@@ -40,7 +41,7 @@ def features_from_lines(lat: float, lon: float, lines: list[tuple[float, np.ndar
     proj = Proj(proj="aeqd", lat_0=lat, lon_0=lon, datum="WGS84")
     here, best, best230, near, maxkv = Point(0, 0), RADIUS_KM, RADIUS_KM, 0, 0.0
     for kv, xy in lines:
-        if len(xy) < 2:
+        if kv < MIN_KV or len(xy) < 2:
             continue
         x, y = proj(xy[:, 0], xy[:, 1])
         d = here.distance(LineString(np.column_stack([x, y]))) / 1000.0
