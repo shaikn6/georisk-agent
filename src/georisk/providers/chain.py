@@ -47,7 +47,8 @@ class ProviderChain:
         self.settings = settings or Settings()
         self.cache = cache
         self.fallback = fallback
-        self.breakers = {p.name: CircuitBreaker(failure_threshold=2, cooldown=120.0) for p in providers}
+        # NoSceneFound (e.g. cloudy site) is the provider answering, so it must not open the circuit
+        self.breakers = {p.name: CircuitBreaker(failure_threshold=2, cooldown=120.0, healthy=(NoSceneFound,)) for p in providers}
         self._sleep = sleep
         self._clock = clock  # injectable for tests; the retry helper's default is the monotonic clock
 
