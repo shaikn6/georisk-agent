@@ -150,7 +150,7 @@ the held-out region, so it is judged on places it has never seen. AUC 0.5 = coin
 *non-Ohio* regions only, tested in Ohio: blend model AUC **0.856** (0.81–0.90); logistic 0.851, forest 0.764, kNN 0.768.
 The original heuristic scored **0.519** there (no better than chance).
 
-**What moved the flood numbers, in order (held-out regions):** the heuristic scored ~0.58; fitted models on imagery + terrain
+**What moved the flood numbers, in order (held-out regions):** the heuristic scored ~0.607; fitted models on imagery + terrain
 0.845; **river-height features (hydrology) 0.856** (Ohio holdout 0.821 -> 0.854, the biggest single gain); **capping extreme
 inputs for the linear member 0.866** (it extrapolated badly on steep sites). Each step was kept only because it improved held-out regions.
 
